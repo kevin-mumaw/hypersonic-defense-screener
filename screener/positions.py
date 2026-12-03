@@ -4,18 +4,18 @@
 
 POSITIONS = {
     "HWM" : {"shares": 1.184490, "avg_cost": 244.88},
-    "HEI" : {"shares": 0.443226, "avg_cost": 316.23},
+    "HEI" : {"shares": 0.259609, "avg_cost": 300.53},
     "LOAR": {"shares": 1.304726, "avg_cost": 68.98},
     "AXON": {"shares": 0.300347, "avg_cost": 466.13},
-    "CW"  : {"shares": 0.080375, "avg_cost": 746.50},
-    "ATI" : {"shares": 0.250000, "avg_cost": 220.00},
+    "CW"  : {"shares": 0.151498, "avg_cost": 619.48},
+    "ATI" : {"shares": 0.446567, "avg_cost": 208.57},
     "KRMN": {"shares": 0.920979, "avg_cost": 54.29},
     "KTOS": {"shares": 2.631636, "avg_cost": 45.35},
     "PLTR": {"shares": 1.732506, "avg_cost": 178.87},
 }
 
-CASH = 33.79
-LAST_UPDATED = "2026-11-03"
+CASH = 126.00
+LAST_UPDATED = "2026-12-02"
 
 # Manual overrides — bypass shock triggers for deliberate positions
 # Format: ticker: (reason, expiry_date)
