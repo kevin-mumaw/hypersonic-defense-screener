@@ -103,8 +103,8 @@
     "data": {
       "ticker": "ATI",
       "revenue_growth": 0.265,
-      "gross_margin": 0.25077,
-      "operating_margin": 0.17555,
+      "gross_margin": 0.24933,
+      "operating_margin": 0.17176001,
       "profit_margin": 0.110819995,
       "debt_to_equity": 87.129,
       "total_revenue": 5013400064,
@@ -113,8 +113,8 @@
     },
     "notes": [
       "Revenue growth: strong (26.5%)",
-      "Gross margin: moderate (25.1%)",
-      "Operating margin: strong (17.6%)",
+      "Gross margin: moderate (24.9%)",
+      "Operating margin: strong (17.2%)",
       "Debt/equity: moderate (87.1)",
       "Earnings growth: strong (75.6%)"
     ]
@@ -240,7 +240,7 @@
     ]
   },
   "_meta": {
-    "cached_date": "2026-11-29",
+    "cached_date": "2026-12-06",
     "ticker_count": 12
   }
 }
