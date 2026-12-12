@@ -2,6 +2,8 @@
 # Manual positions file for Agentic account (••••5038)
 # Updated after each trade execution via Claude + Robinhood MCP
 
+from datetime import date
+
 POSITIONS = {
     "HWM" : {"shares": 1.184490, "avg_cost": 244.88},
     "HEI" : {"shares": 0.259609, "avg_cost": 300.53},
@@ -41,6 +43,19 @@ WATCH = {
     "KRMN": "Governance watch — CFO departure Aug 2026, J Capital short report",
 }
 MIN_BUY_SCORE = 55   # shock-low buys need a composite score at or above this
+
+
+def expired_overrides(today=None):
+    """Return [(ticker, expiry)] for overrides past their expiry date.
+
+    An expired override no longer blocks trades, but it stays in
+    OVERRIDES until Kevin renews or drops it — reports warn about
+    each one so the reassessment date cannot pass silently.
+    """
+    today = today or date.today()
+    return [(ticker, expiry)
+            for ticker, (_reason, expiry) in OVERRIDES.items()
+            if date.fromisoformat(expiry) < today]
 
 
 if __name__ == "__main__":
