@@ -14,7 +14,7 @@
 #     run never again prints as a complete ranking.
 #   - "No fundamental data" has one answer everywhere: the component
 #     falls back to a flat 50 and is marked N/A in the output.
-#   - RSI is the simple-moving-average variant (see signals.py).
+#   - RSI is Wilder's smoothed RSI (see signals.py).
 
 from signals import calculate_universe_signals
 from fundamentals import (fetch_universe_fundamentals,
@@ -139,6 +139,10 @@ def calculate_composite_score(ticker, signals, fund_data=None):
         # table never showed.
         "buy_gate"    : ("PASS" if round(composite, 1) >= MIN_BUY_SCORE
                          else "BLOCK"),
+        # Carried for execute_rebalance's buy gates: drift and shock
+        # buys are blocked into overbought RSI (70+), so the filter
+        # needs the RSI alongside the composite.
+        "rsi"         : signals["rsi"],
     }
 
 
@@ -217,9 +221,9 @@ def score_universe():
         )
 
     print()
-    print(f"Buy gate: composite >= {MIN_BUY_SCORE} (MIN_BUY_SCORE) — a "
-          f"shock-low buy for a BLOCK ticker is deferred by the "
-          f"rebalance filter.")
+    print(f"Buy gate: composite >= {MIN_BUY_SCORE} (MIN_BUY_SCORE) and "
+          f"RSI < 70 — a shock or drift buy for a BLOCK or overbought "
+          f"ticker is deferred by the rebalance filter.")
 
     return scores, missing, all_signals
 
