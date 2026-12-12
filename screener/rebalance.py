@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from universe import UNIVERSE
 from score import score_universe
-from positions import POSITIONS, CASH, LAST_UPDATED
+from positions import POSITIONS, CASH, LAST_UPDATED, expired_overrides
 from drift_history import get_consecutive_drift_days
 
 # --- Tier Classification ---
@@ -349,7 +349,9 @@ def generate_rebalance_report(portfolio_value, deployed_capital,
                                positions_with_value, shock_triggers,
                                drift_items, trades, scores,
                                executable=None, deferred=None,
-                               funding=None, missing_prices=None):
+                               funding=None, missing_prices=None,
+                               earnings_alerts=None,
+                               earnings_failures=None):
     """
     Generate professional rebalance report in markdown.
 
@@ -389,6 +391,32 @@ def generate_rebalance_report(portfolio_value, deployed_capital,
     lines.append("")
     lines.append("---")
     lines.append("")
+
+    # Expired manual overrides + earnings within 7 days: neither
+    # may pass silently in the rebalance output.
+    warnings = [
+        f"> ⚠️ **Override expired:** {ticker} override expired "
+        f"{expiry} — renew or drop it in positions.py."
+        for ticker, expiry in expired_overrides(today.date())
+    ]
+    for a in (earnings_alerts or []):
+        days = a["days_until"]
+        when = ("TODAY" if days == 0 else
+                "TOMORROW" if days == 1 else f"in {days} days")
+        warnings.append(
+            f"> ⚠️ **{a['ticker']} earnings {when}** "
+            f"({a['earn_date']}) — review position size before "
+            f"earnings.")
+    if earnings_failures:
+        failed = ", ".join(sorted(earnings_failures))
+        warnings.append(
+            f"> ⚠️ Earnings data unavailable for: {failed} — fetch "
+            f"failed, not \"no earnings scheduled\".")
+    if warnings:
+        lines.extend(warnings)
+        lines.append("")
+        lines.append("---")
+        lines.append("")
 
     # Score completeness warning
     missing_scores = [t for t in UNIVERSE if t not in score_lookup]
