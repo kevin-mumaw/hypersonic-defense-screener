@@ -64,7 +64,7 @@ All tickers defined in UNIVERSE.md at time of run.
 | Signal | Indicator | Rationale |
 |--------|-----------|-----------|
 | Trend | Price vs MA20, MA50 | Is the stock in an uptrend or downtrend? |
-| Momentum | RSI (14-day, simple moving-average variant — not Wilder's smoothed RSI) | Overbought or oversold conditions |
+| Momentum | RSI (14-day, Wilder's smoothed) | Overbought or oversold conditions |
 | Volume | Volume vs 20-day avg | Confirms price moves with conviction |
 | Moving Average Cross | MA20 vs MA50 | Short-term momentum shift detection |
 
