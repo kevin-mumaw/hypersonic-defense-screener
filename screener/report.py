@@ -7,6 +7,7 @@
 from datetime import date
 from score import score_universe
 from earnings import run_earnings_check, generate_earnings_report
+from positions import expired_overrides
 import os
 
 
@@ -50,7 +51,7 @@ def generate_signal_groups(signals):
     Group tickers by signal pattern for narrative generation.
     """
     groups = {
-        "overbought_bullish" : [],
+        "overbought"         : [],
         "bullish_volume"     : [],
         "bullish_neutral"    : [],
         "mixed"              : [],
@@ -63,8 +64,13 @@ def generate_signal_groups(signals):
         rsi   = s["rsi"]
         vol   = s["vol_confirmed"]
 
-        if trend == "BULLISH" and rsi >= 70:
-            groups["overbought_bullish"].append(ticker)
+        # Overbought first, whatever the trend: the old code only
+        # grouped BULLISH overbought names, so MIXED-trend KTOS
+        # (RSI 72.8) and PLTR (RSI 74.7) were omitted from the
+        # overbought group and listed as "mixed, no action bias"
+        # while the table flagged them OVERBOUGHT (2026-12-11).
+        if rsi >= 70:
+            groups["overbought"].append(ticker)
         elif trend == "BULLISH" and vol:
             groups["bullish_volume"].append(ticker)
         elif trend == "BULLISH":
@@ -79,7 +85,7 @@ def generate_signal_groups(signals):
     return groups
 
 
-def generate_markdown(scores, signals, missing=None):
+def generate_markdown(scores, signals, missing=None, today=None):
     """
     Generate markdown formatted narrative report.
 
@@ -92,7 +98,8 @@ def generate_markdown(scores, signals, missing=None):
     """
     posture, counts = get_universe_posture(scores)
     groups  = generate_signal_groups(signals)
-    today   = date.today().strftime("%B %d, %Y")
+    today_date = today or date.today()
+    today   = today_date.strftime("%B %d, %Y")
 
     lines = []
 
@@ -110,14 +117,25 @@ def generate_markdown(scores, signals, missing=None):
                  f"(of {counts['total']} scored)")
     lines.append("")
 
+    # Expired manual overrides: no longer blocking trades, but the
+    # reassessment date must not pass silently.
+    expired = expired_overrides(today_date)
+    for ticker, expiry in expired:
+        lines.append(
+            f"> ⚠️ **Override expired:** {ticker} override expired "
+            f"{expiry} — renew or drop it in positions.py."
+        )
+    if expired:
+        lines.append("")
+
     # Narrative
     lines.append("## Immediate Observations")
     lines.append("")
 
-    if groups["overbought_bullish"]:
-        tickers = ", ".join(groups["overbought_bullish"])
+    if groups["overbought"]:
+        tickers = ", ".join(groups["overbought"])
         lines.append(
-            f"- **{tickers}** — Overbought (RSI 70+), Bullish trend. "
+            f"- **{tickers}** — Overbought (RSI 70+). "
             f"Strong momentum but extended — not ideal entry points right now."
         )
 
