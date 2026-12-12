@@ -14,8 +14,8 @@ POSITIONS = {
     "PLTR": {"shares": 1.732506, "avg_cost": 178.87},
 }
 
-CASH = 126.00
-LAST_UPDATED = "2026-12-02"
+CASH = 126.04
+LAST_UPDATED = "2026-12-11"
 
 # Manual overrides — bypass shock triggers for deliberate positions
 # Format: ticker: (reason, expiry_date)
