@@ -26,14 +26,14 @@ OVERRIDES = {
        "PLTR": (
        "DELIBERATE_ADD — bought $100 at $167.85 after market drop and earnings, Nov 3. "
        "Review if guidance cut or close below $150.",
-       "2026-12-01"),
+       "2026-12-31"),
        
        "HWM": (
        "DELIBERATE_OVERWEIGHT — contrarian thesis buy at discount "
         "after SpaceX/turbine blade noise. Analyst targets $316-350. "
         "Renewed Nov 1. Trim sooner if thesis breaks: guidance cut or "
         "close below $180.",
-        "2026-12-01"  # Reassess December 1
+        "2026-12-31"  # Reassess December 31
     ),
 }
 
