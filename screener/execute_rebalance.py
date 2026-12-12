@@ -67,8 +67,12 @@ def filter_executable_trades(trades, shock_triggers, drift_items,
 
     Rules:
     - Active override (positions.py OVERRIDES): deferred, no trade
-    - Shock trigger: candidate for immediate execution
-    - Drift 30+ calendar days: candidate for execution
+    - Shock trigger: candidate for immediate execution, unless the
+      buy fails the score gate (composite < MIN_BUY_SCORE) or the
+      RSI gate (RSI 70+, overbought)
+    - Drift 30+ calendar days: candidate for execution, unless the
+      buy fails the same score/RSI gates — drift alone never buys
+      into a weak score or overbought RSI (KTOS, 2026-12-11)
     - Drift under 30 days: deferred
     - Within 2% of target: no trade (deferred)
     - Buys may only use sale proceeds plus cash above the 10% reserve.
@@ -90,6 +94,13 @@ def filter_executable_trades(trades, shock_triggers, drift_items,
             "the MIN_BUY_SCORE gate cannot run without them")
 
     score_lookup = {s["ticker"]: s["composite"] for s in scores}
+    # Same fail-loudly rule for RSI: a score dict without "rsi"
+    # would silently disable the overbought buy gate.
+    if any("rsi" not in s for s in scores):
+        raise ValueError(
+            "filter_executable_trades requires rsi in every score "
+            "dict — the RSI buy gate cannot run without it")
+    rsi_lookup = {s["ticker"]: s["rsi"] for s in scores}
     candidates = []
     deferred   = []
 
@@ -106,12 +117,29 @@ def filter_executable_trades(trades, shock_triggers, drift_items,
             trade["reason"] = (f"BUY BLOCKED — score "
                                f"{score_lookup.get(ticker, 0)} < {MIN_BUY_SCORE}")
             deferred.append(trade)
+        elif (trade["action"] == "BUY" and ticker in shock_tickers
+              and rsi_lookup.get(ticker, 0) >= 70):
+            trade["reason"] = (f"BUY BLOCKED — SHOCK TRIGGER but RSI "
+                               f"{rsi_lookup[ticker]:.1f} overbought (70+)")
+            deferred.append(trade)
         elif ov:
             trade["reason"] = f"OVERRIDE ACTIVE until {ov[1]} — no trade"
             deferred.append(trade)
         elif ticker in shock_tickers:
             trade["reason"] = "SHOCK TRIGGER — immediate execution"
             candidates.append(trade)
+        elif (trade["action"] == "BUY" and ticker in drift_tickers
+              and days >= 30
+              and rsi_lookup.get(ticker, 0) >= 70):
+            trade["reason"] = (f"BUY BLOCKED — DRIFT {days} DAYS but RSI "
+                               f"{rsi_lookup[ticker]:.1f} overbought (70+)")
+            deferred.append(trade)
+        elif (trade["action"] == "BUY" and ticker in drift_tickers
+              and days >= 30
+              and score_lookup.get(ticker, 0) < MIN_BUY_SCORE):
+            trade["reason"] = (f"BUY BLOCKED — DRIFT {days} DAYS but score "
+                               f"{score_lookup.get(ticker, 0)} < {MIN_BUY_SCORE}")
+            deferred.append(trade)
         elif ticker in drift_tickers and days >= 30:
             trade["reason"] = f"DRIFT {days} DAYS — qualified for rebalance"
             candidates.append(trade)
