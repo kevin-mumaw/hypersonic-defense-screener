@@ -42,7 +42,7 @@ OVERRIDES = {
 WATCH = {
     "KRMN": "Governance watch — CFO departure Aug 2026, J Capital short report",
 }
-MIN_BUY_SCORE = 55   # shock-low buys need a composite score at or above this
+MIN_BUY_SCORE = 55   # shock/drift buys need a composite score at or above this (and RSI < 70)
 
 
 def expired_overrides(today=None):
