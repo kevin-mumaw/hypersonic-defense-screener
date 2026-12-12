@@ -727,9 +727,17 @@ def run_rebalance(execute=False):
     # One authoritative path: filter the raw trades.
     # (Lazy import — execute_rebalance imports this module, so a
     # top-level import would be circular.)
-    from execute_rebalance import filter_executable_trades
+    from execute_rebalance import (filter_executable_trades,
+                                   fetch_earnings_alerts)
     executable, deferred, funding = filter_executable_trades(
         trades, shock_triggers, drift_items, CASH, cash_reserve, scores)
+
+    # Earnings within 7 days for held/traded tickers — same fetch
+    # as the execute_rebalance path, so running rebalance.py
+    # directly cannot silently drop the warning. Fetch failures
+    # surface as unavailable, never as "no earnings".
+    earnings_alerts, earnings_failures = fetch_earnings_alerts(
+        list(POSITIONS) + [t["ticker"] for t in trades])
 
     # Generate report
     report = generate_rebalance_report(
@@ -737,7 +745,9 @@ def run_rebalance(execute=False):
         target_weights, positions_with_value,
         shock_triggers, drift_items, trades, scores,
         executable=executable, deferred=deferred, funding=funding,
-        missing_prices=missing_prices)
+        missing_prices=missing_prices,
+        earnings_alerts=earnings_alerts,
+        earnings_failures=earnings_failures)
 
     save_report(report)
     print()
