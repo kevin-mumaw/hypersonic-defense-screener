@@ -13,22 +13,48 @@ from data import fetch_universe_data
 
 def calculate_rsi(series, period=14):
     """
-    Calculate Relative Strength Index (RSI).
+    Calculate Relative Strength Index (RSI), Wilder's smoothed.
 
-    Simple-moving-average variant: gains/losses averaged with a
-    14-day rolling mean — NOT Wilder's smoothed RSI, so values can
-    differ from TradingView/Yahoo, especially after sharp moves
-    (audit 2026-11-07: simple 15.2 vs Wilder's 30.6 on the same
-    closes, a 2.0-composite-point difference). Kept deliberately:
-    switching to Wilder's would change live scores — Kevin's call.
+    Wilder's smoothing (alpha = 1/period), seeded with the simple
+    average of the first `period` gains/losses — the standard RSI
+    shown on TradingView/Yahoo. Switched from the simple-moving-
+    average variant 2026-12-11 (Kevin's call): the SMA variant
+    read 15.2 where Wilder's read 30.6 on the same closes
+    (audit 2026-11-07).
+
+    Edge cases: fewer than period+1 closes returns all NaN (not
+    enough data to seed); zero average loss with gains present
+    reads 100; zero average gain with losses present reads 0;
+    a perfectly flat series (both zero) reads 50, neutral.
     """
-    delta    = series.diff()
-    gain     = delta.where(delta > 0, 0.0)
-    loss     = -delta.where(delta < 0, 0.0)
-    avg_gain = gain.rolling(window=period).mean()
-    avg_loss = loss.rolling(window=period).mean()
-    rs       = avg_gain / avg_loss
-    rsi      = 100 - (100 / (1 + rs))
+    delta = series.diff()
+    gain  = delta.where(delta > 0, 0.0)
+    loss  = -delta.where(delta < 0, 0.0)
+
+    rsi = pd.Series(float("nan"), index=series.index, dtype=float)
+    if len(series) < period + 1:
+        return rsi
+
+    gains  = gain.iloc[1:].tolist()    # first delta is NaN
+    losses = loss.iloc[1:].tolist()
+
+    avg_gain = sum(gains[:period]) / period
+    avg_loss = sum(losses[:period]) / period
+
+    def _rsi(avg_gain, avg_loss):
+        if avg_loss == 0:
+            return 100.0 if avg_gain > 0 else 50.0
+        if avg_gain == 0:
+            return 0.0
+        rs = avg_gain / avg_loss
+        return 100 - (100 / (1 + rs))
+
+    # Seed value sits on the (period+1)-th close (index `period`).
+    rsi.iloc[period] = _rsi(avg_gain, avg_loss)
+    for i in range(period, len(gains)):
+        avg_gain = (avg_gain * (period - 1) + gains[i]) / period
+        avg_loss = (avg_loss * (period - 1) + losses[i]) / period
+        rsi.iloc[i + 1] = _rsi(avg_gain, avg_loss)
     return rsi
 
 
@@ -154,9 +180,8 @@ def calculate_universe_signals(period="6mo"):
             f"{'YES' if signals['vol_confirmed'] else 'NO'}"
         )
 
-    print("\nNote: RSI is the simple-moving-average variant (14-day "
-          "rolling mean), not Wilder's smoothed RSI — values may differ "
-          "from TradingView/Yahoo, especially after sharp moves.")
+    print("\nNote: RSI is Wilder's smoothed RSI (14-day), the "
+          "standard variant shown on TradingView/Yahoo.")
 
     return all_signals
 

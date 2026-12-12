@@ -53,6 +53,8 @@ Each ticker receives a composite score (0-100) built from three components:
 
 Signal thresholds: STRONG ≥75 | NEUTRAL 50-74 | WEAK 25-49 | CRITICAL <25
 
+RSI is Wilder's smoothed RSI (14-period), matching TradingView/Yahoo methodology. A STRONG name with RSI 70+ is flagged overbought and reads "Hold — extended (RSI 70+), wait for pullback" — the briefing never says "consider adding" into an overbought name, and every overbought ticker appears in the Immediate Observations overbought group.
+
 ---
 
 ## Rebalancing Rules
@@ -61,6 +63,9 @@ Signal thresholds: STRONG ≥75 | NEUTRAL 50-74 | WEAK 25-49 | CRITICAL <25
 - **Drift triggers:** Position >2% from target for 30 consecutive days — queue for rebalance
 - **Cash reserve:** 10% mandatory — never deployed by engine
 - **Tier weights:** Disruptor 15% | Standard 10% | Anchor 5% (normalized)
+- **Buy gates:** Shock-trigger and drift-qualified buys must pass both a composite score ≥55 (`MIN_BUY_SCORE`) and RSI <70. Blocked buys print in NOT EXECUTING with the plain reason and stay out of funding math, so sells never size up to fund a blocked buy. Sells are not gated.
+- **Earnings flag:** The rebalance plan flags any held/traded ticker with earnings within 7 days, including on its trade line. If the earnings fetch fails, the plan says unavailable — never "no earnings."
+- **Expired overrides:** Briefing and rebalance warn on any manual override past its expiry date until it is renewed or dropped in `screener/positions.py`.
 
 Drift logging is currently paused (last entry Oct 4, 2026), so the 30-day drift gate cannot fire until logging resumes.
 
@@ -73,11 +78,11 @@ Live portfolio managed via Robinhood Agentic account (••••5038). Costs b
 | Ticker | Tier | Avg Cost |
 |--------|------|---------|
 | HWM | Standard | $244.88 |
-| HEI | Standard | $316.23 |
+| HEI | Standard | $300.53 |
 | LOAR | Standard | $68.98 |
 | AXON | Disruptor | $466.13 |
-| CW | Standard | $746.50 |
-| ATI | Standard | $220.00 |
+| CW | Standard | $619.48 |
+| ATI | Standard | $208.57 |
 | KRMN | Disruptor | $54.29 |
 | KTOS | Disruptor | $45.35 |
 | PLTR | Disruptor | $178.87 |

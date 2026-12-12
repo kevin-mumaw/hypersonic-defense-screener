@@ -197,9 +197,8 @@ def generate_markdown(scores, signals, missing=None, today=None):
         )
 
     lines.append("")
-    lines.append("> RSI is the simple-moving-average variant (14-day rolling "
-                 "mean), not Wilder's smoothed RSI — it may differ from the "
-                 "RSI shown on TradingView/Yahoo, especially after sharp moves.")
+    lines.append("> RSI is Wilder's smoothed RSI (14-day), the standard "
+                 "variant shown on TradingView/Yahoo.")
     lines.append("")
     lines.append("---")
     lines.append("")
