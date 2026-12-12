@@ -11,7 +11,8 @@ from datetime import date
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from positions import (POSITIONS, CASH, LAST_UPDATED, OVERRIDES,
-                       WATCH, MIN_BUY_SCORE)
+                       WATCH, MIN_BUY_SCORE, expired_overrides)
+from earnings import fetch_earnings_calendar, check_earnings_alerts
 from rebalance import (
     get_current_prices,
     calculate_portfolio_value,
@@ -180,15 +181,57 @@ def filter_executable_trades(trades, shock_triggers, drift_items,
     return sells + funded_buys, deferred, funding
 
 
+def fetch_earnings_alerts(tickers):
+    """Earnings-within-7-days alerts for the given tickers.
+
+    Returns (alerts, failures). A fetch failure is reported, never
+    read as "no earnings scheduled".
+    """
+    earnings, failures = fetch_earnings_calendar(sorted(set(tickers)))
+    alerts = check_earnings_alerts(earnings)
+    return alerts, failures
+
+
+def _earnings_flag(alert):
+    days = alert["days_until"]
+    when = ("TODAY" if days == 0 else
+            "TOMORROW" if days == 1 else f"in {days} days")
+    return (f"⚠️ EARNINGS {when} ({alert['earn_date']}) — "
+            f"review position size before earnings")
+
+
 def display_execution_plan(executable, deferred, portfolio_value,
-                           cash, funding):
-    """Display the execution plan for review."""
+                           cash, funding, earnings_alerts=None,
+                           earnings_failures=None, today=None):
+    """Display the execution plan for review.
+
+    earnings_alerts: alerts from fetch_earnings_alerts(); any
+    held/traded ticker reporting within 7 days is flagged next to
+    its trade line and in a warning section, so a trade into
+    earnings never reads as routine (HEI, 2026-12-11).
+    """
+    today = today or date.today()
+    alerts_by_ticker = {a["ticker"]: a
+                        for a in (earnings_alerts or [])}
     print("\n" + "=" * 60)
     print("REBALANCE EXECUTION PLAN")
-    print(f"Date: {date.today().strftime('%B %d, %Y')}")
+    print(f"Date: {today.strftime('%B %d, %Y')}")
     print(f"Portfolio Value: ${portfolio_value:,.2f}")
     print(f"Cash on hand: ${cash:,.2f} | Reserve (10%): ${funding['reserve']:,.2f}")
     print("=" * 60)
+
+    for ticker, expiry in expired_overrides(today):
+        print(f"⚠️  Override expired: {ticker} override expired "
+              f"{expiry} — renew or drop it in positions.py.")
+
+    traded = {t["ticker"] for t in executable + deferred}
+    for ticker in sorted(alerts_by_ticker):
+        if ticker in traded or ticker in POSITIONS:
+            print(f"⚠️  {ticker} — {_earnings_flag(alerts_by_ticker[ticker])}")
+    if earnings_failures:
+        failed = ", ".join(sorted(earnings_failures))
+        print(f"⚠️  Earnings data unavailable for: {failed} — fetch "
+              f"failed, not \"no earnings scheduled\".")
 
     if executable:
         print(f"\n✅ EXECUTABLE NOW ({len(executable)} trades):")
@@ -198,6 +241,8 @@ def display_execution_plan(executable, deferred, portfolio_value,
                   f"${t['delta_value']:>8.2f} "
                   f"({t['delta_shares']} shares @ ${t['price']:.2f})")
             print(f"       {t['reason']}")
+            if t["ticker"] in alerts_by_ticker:
+                print(f"       {_earnings_flag(alerts_by_ticker[t['ticker']])}")
 
         print(f"\n  Total SELL: ${funding['sell_total']:,.2f}")
         print(f"  Total BUY:  ${funding['buy_total']:,.2f} "
@@ -216,8 +261,12 @@ def display_execution_plan(executable, deferred, portfolio_value,
         print(f"\n⏳ NOT EXECUTING ({len(deferred)} trades):")
         print("-" * 60)
         for t in deferred:
-            print(f"  {t['action']:<4} {t['ticker']:<6} "
-                  f"${t['delta_value']:>8.2f} — {t['reason']}")
+            line = (f"  {t['action']:<4} {t['ticker']:<6} "
+                    f"${t['delta_value']:>8.2f} — {t['reason']}")
+            if t["ticker"] in alerts_by_ticker:
+                line += (f" — "
+                         f"{_earnings_flag(alerts_by_ticker[t['ticker']])}")
+            print(line)
 
     print("\n" + "=" * 60)
 
@@ -316,16 +365,25 @@ def run_execute_rebalance(auto_confirm=False):
     executable, deferred, funding = filter_executable_trades(
         all_trades, shock_triggers, drift_items, CASH, reserve, scores)
 
+    # Earnings within 7 days for held/traded tickers — flagged in
+    # both the saved report and the execution plan.
+    earnings_alerts, earnings_failures = fetch_earnings_alerts(
+        list(POSITIONS) + [t["ticker"] for t in all_trades])
+
     # Generate and save full report
     report = generate_rebalance_report(
         portfolio_value, deployed, reserve,
         target_weights, positions_with_value,
-        shock_triggers, drift_items, all_trades, scores)
+        shock_triggers, drift_items, all_trades, scores,
+        earnings_alerts=earnings_alerts,
+        earnings_failures=earnings_failures)
     save_report(report)
 
     # Display execution plan
     display_execution_plan(
-        executable, deferred, portfolio_value, CASH, funding)
+        executable, deferred, portfolio_value, CASH, funding,
+        earnings_alerts=earnings_alerts,
+        earnings_failures=earnings_failures)
 
     # Confirm and execute
     if auto_confirm:
