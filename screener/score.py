@@ -102,7 +102,14 @@ def calculate_composite_score(ticker, signals, fund_data=None):
 
     if composite >= 75:
         signal = "STRONG"
-        if gap_flag:
+        if signals["rsi"] >= 70:
+            # Overbought: the action must not contradict the RSI
+            # flag in the signals table (HEI/ATI/LOAR read "Consider
+            # adding" while overbought, 2026-12-11 briefing).
+            action = "Hold — extended (RSI 70+), wait for pullback"
+            if gap_flag:
+                action += f" — {gap_flag}"
+        elif gap_flag:
             action = f"Consider adding — {gap_flag}"
         else:
             action = "Consider adding"
