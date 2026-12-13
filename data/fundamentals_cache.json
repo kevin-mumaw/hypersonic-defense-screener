@@ -22,20 +22,20 @@
   "AVAV": {
     "data": {
       "ticker": "AVAV",
-      "revenue_growth": 0.057,
-      "gross_margin": 0.26471,
-      "operating_margin": -0.00599,
-      "profit_margin": -0.10127,
-      "debt_to_equity": 19.354,
-      "total_revenue": 2002658944,
+      "revenue_growth": 0.163,
+      "gross_margin": 0.27714002,
+      "operating_margin": 0.00118,
+      "profit_margin": -0.083129995,
+      "debt_to_equity": 19.33,
+      "total_revenue": 2079620992,
       "earnings_growth": null,
-      "roe": -0.04597
+      "roe": -0.039130002
     },
     "notes": [
-      "Revenue growth: low (5.7%)",
-      "Gross margin: moderate (26.5%)",
-      "Operating margin: negative (-0.6%)",
-      "Debt/equity: low (19.4)",
+      "Revenue growth: moderate (16.3%)",
+      "Gross margin: moderate (27.7%)",
+      "Operating margin: thin (0.1%)",
+      "Debt/equity: low (19.3)",
       "Earnings growth: no data"
     ]
   },
@@ -240,7 +240,7 @@
     ]
   },
   "_meta": {
-    "cached_date": "2026-12-06",
+    "cached_date": "2026-12-13",
     "ticker_count": 12
   }
 }
