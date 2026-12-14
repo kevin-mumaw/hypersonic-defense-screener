@@ -6,18 +6,18 @@ from datetime import date
 
 POSITIONS = {
     "HWM" : {"shares": 1.184490, "avg_cost": 244.88},
-    "HEI" : {"shares": 0.259609, "avg_cost": 300.53},
+    "HEI" : {"shares": 0.277758, "avg_cost": 304.8},
     "LOAR": {"shares": 1.304726, "avg_cost": 68.98},
     "AXON": {"shares": 0.300347, "avg_cost": 466.13},
-    "CW"  : {"shares": 0.151498, "avg_cost": 619.48},
-    "ATI" : {"shares": 0.446567, "avg_cost": 208.57},
+    "CW"  : {"shares": 0.20968, "avg_cost": 582.46},
+    "ATI" : {"shares": 0.493699, "avg_cost": 208.28},
     "KRMN": {"shares": 0.920979, "avg_cost": 54.29},
-    "KTOS": {"shares": 2.631636, "avg_cost": 45.35},
+    "KTOS": {"shares": 3.900529, "avg_cost": 41.16},
     "PLTR": {"shares": 1.732506, "avg_cost": 178.87},
 }
 
-CASH = 326.04
-LAST_UPDATED = "2026-12-13"
+CASH = 240.21
+LAST_UPDATED = "2026-12-14"
 
 # Manual overrides — bypass shock triggers for deliberate positions
 # Format: ticker: (reason, expiry_date)
