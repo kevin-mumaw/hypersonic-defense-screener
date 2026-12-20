@@ -162,21 +162,21 @@
   "HEI": {
     "data": {
       "ticker": "HEI",
-      "revenue_growth": 0.231,
-      "gross_margin": 0.40398,
-      "operating_margin": 0.24271,
-      "profit_margin": 0.16375999,
-      "debt_to_equity": 45.034,
-      "total_revenue": 5176756224,
-      "earnings_growth": 0.325,
-      "roe": 0.17728001
+      "revenue_growth": 0.206,
+      "gross_margin": 0.40818,
+      "operating_margin": 0.2499,
+      "profit_margin": 0.16767,
+      "debt_to_equity": 44.195,
+      "total_revenue": 5426488832,
+      "earnings_growth": 0.338,
+      "roe": 0.18252
     },
     "notes": [
-      "Revenue growth: strong (23.1%)",
-      "Gross margin: strong (40.4%)",
-      "Operating margin: strong (24.3%)",
-      "Debt/equity: low (45.0)",
-      "Earnings growth: strong (32.5%)"
+      "Revenue growth: strong (20.6%)",
+      "Gross margin: strong (40.8%)",
+      "Operating margin: strong (25.0%)",
+      "Debt/equity: low (44.2)",
+      "Earnings growth: strong (33.8%)"
     ]
   },
   "LOAR": {
@@ -240,7 +240,7 @@
     ]
   },
   "_meta": {
-    "cached_date": "2026-12-13",
+    "cached_date": "2026-12-20",
     "ticker_count": 12
   }
 }
