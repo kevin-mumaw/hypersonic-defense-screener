@@ -6,7 +6,7 @@ from datetime import date
 
 POSITIONS = {
     "HWM" : {"shares": 1.184490, "avg_cost": 244.88},
-    "HEI" : {"shares": 0.277758, "avg_cost": 304.8},
+    "HEI" : {"shares": 0.304937, "avg_cost": 309.05},
     "LOAR": {"shares": 1.304726, "avg_cost": 68.98},
     "AXON": {"shares": 0.300347, "avg_cost": 466.13},
     "CW"  : {"shares": 0.20968, "avg_cost": 582.46},
@@ -16,8 +16,8 @@ POSITIONS = {
     "PLTR": {"shares": 1.732506, "avg_cost": 178.87},
 }
 
-CASH = 240.21
-LAST_UPDATED = "2026-12-14"
+CASH = 230.63
+LAST_UPDATED = "2026-12-21"
 
 # Manual overrides — bypass shock triggers for deliberate positions
 # Format: ticker: (reason, expiry_date)
